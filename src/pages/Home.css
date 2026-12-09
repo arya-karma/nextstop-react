@@ -1,0 +1,133 @@
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10,8,6,0.35) 0%, rgba(10,8,6,0.55) 60%, rgba(10,8,6,0.75) 100%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin: 0 auto;
+  color: #fff;
+}
+
+.hero-content .eyebrow {
+  color: #f0dcb0;
+}
+
+.hero-content h1 {
+  color: #fff;
+  margin-bottom: 0.6rem;
+}
+
+.hero-sub {
+  color: rgba(255,255,255,0.85);
+  max-width: 46ch;
+  margin: 0 auto 2rem;
+  font-size: 1.05rem;
+}
+
+/* Seasonal section */
+.season-section {
+  background: var(--bg-alt);
+}
+
+.season-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-rows: repeat(2, 220px);
+  gap: 1.25rem;
+}
+
+.season-card {
+  position: relative;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.season-card-large {
+  grid-row: span 2;
+}
+
+.season-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms ease;
+}
+
+.season-card:hover img { transform: scale(1.05); }
+
+.season-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(10,8,6,0.75) 100%);
+}
+
+.season-card-copy {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 1.3rem;
+  color: #fff;
+}
+
+.season-card-copy h3 { color: #fff; margin-bottom: 0.1rem; }
+.season-card-copy p { color: rgba(255,255,255,0.8); margin: 0; font-size: 0.85rem; }
+
+/* Benefits */
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.2rem 2rem;
+}
+
+.benefit-item {
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.benefit-item h3 { margin-bottom: 0.4rem; font-size: 1.15rem; }
+.benefit-item p { font-size: 0.9rem; margin: 0; }
+
+/* CTA */
+.cta-section {
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.cta-section p { margin-left: auto; margin-right: auto; }
+
+@media (max-width: 980px) {
+  .season-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(2, 200px);
+  }
+  .season-card-large { grid-row: span 1; grid-column: span 2; }
+  .benefits-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .season-grid { grid-template-columns: 1fr; grid-template-rows: none; }
+  .season-card, .season-card-large { grid-column: auto; grid-row: auto; height: 220px; }
+  .benefits-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,94 @@
+.trip-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.trip-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--accent-soft);
+}
+
+.trip-card-media {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.trip-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms ease;
+}
+
+.trip-card:hover .trip-card-media img {
+  transform: scale(1.06);
+}
+
+.trip-card-heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.85);
+  color: #26231f;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.trip-card-heart.is-liked { color: #b1493f; }
+
+.trip-card-type {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: rgba(20, 16, 10, 0.55);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+.trip-card-body {
+  padding: 1.3rem 1.35rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.trip-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.trip-card-top h3 { margin: 0 0 0.15rem; }
+
+.trip-card-country {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-faint);
+}
+
+.trip-card-desc {
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+.trip-card-meta {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.trip-card-body .btn { margin-top: 0.3rem; }

@@ -1,0 +1,28 @@
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+}
+
+.wishlist-card { display: flex; flex-direction: column; }
+.wishlist-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.wishlist-card-body { padding: 1.3rem 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+.wishlist-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.wishlist-card-top h3 { margin: 0 0 0.15rem; }
+.wishlist-card-country { margin: 0; font-size: 0.82rem; color: var(--text-faint); }
+.wishlist-card-budget { margin: 0; font-size: 0.9rem; }
+
+.wishlist-card-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 980px) { .wishlist-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .wishlist-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,70 @@
+.weather-card {
+  padding: 1.6rem 1.8rem;
+}
+
+.weather-now {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.weather-temp {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.weather-condition {
+  margin: 0.3rem 0 0;
+  color: var(--text-soft);
+}
+
+.weather-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.weather-stats strong { color: var(--text); }
+
+.weather-forecast {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  padding-top: 1.2rem;
+}
+
+.weather-forecast-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.weather-forecast-label {
+  color: var(--text-faint);
+}
+
+.weather-forecast-condition {
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+
+.weather-forecast-temps em {
+  color: var(--text-faint);
+  font-style: normal;
+  margin-left: 0.25rem;
+}
+
+@media (max-width: 560px) {
+  .weather-forecast { grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 0.7rem; }
+}

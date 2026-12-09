@@ -1,0 +1,30 @@
+.explore-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.explore-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.explore-filters select {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+}
+
+.explore-count {
+  font-size: 0.85rem;
+  color: var(--text-faint);
+  margin: 1rem 0 1.5rem;
+}
