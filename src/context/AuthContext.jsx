@@ -1,43 +1,71 @@
 import React, { createContext, useContext, useState } from 'react'
 import { readJSON, writeJSON, KEYS } from '../utils/storage.js'
+import { supabase } from '../lib/supabase.js'
 
 const AuthContext = createContext(null)
-
-// NOTE: This is a frontend-only mock of authentication using localStorage.
-// It is structured so the three functions below (signUp, login, logout) are
-// the only places that would need to change to call a real backend/API.
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => readJSON(KEYS.CURRENT_USER, null))
 
-  function signUp({ name, email, password }) {
-    const users = readJSON(KEYS.USERS, [])
-    if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+  async function signUp({ name, email, password }) {
+    const cleanEmail = email.trim().toLowerCase()
+
+    // Check if email already exists in Supabase users table
+    const { data: existing } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', cleanEmail)
+      .maybeSingle()
+
+    if (existing) {
       return { ok: false, error: 'An account with this email already exists.' }
     }
-    const newUser = {
-      id: crypto.randomUUID(),
-      name,
-      email,
-      password, // mock only — never store plaintext passwords in a real app
-      avatar: null,
-      favoriteDestination: null,
-      createdAt: new Date().toISOString(),
+
+    const { data, error } = await supabase
+      .from('users')
+      .insert([{ full_name: name, email: cleanEmail, password }])
+      .select()
+      .single()
+
+    if (error) {
+      return { ok: false, error: error.message }
     }
-    writeJSON(KEYS.USERS, [...users, newUser])
-    const { password: _pw, ...safeUser } = newUser
+
+    const safeUser = {
+      id: data.id,
+      name: data.full_name,
+      email: data.email,
+      avatar: null,
+      favoriteDestination: data.favorite_destination || null,
+      createdAt: data.created_at,
+    }
     writeJSON(KEYS.CURRENT_USER, safeUser)
     setUser(safeUser)
     return { ok: true }
   }
 
-  function login({ email, password }) {
-    const users = readJSON(KEYS.USERS, [])
-    const found = users.find(
-      (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
-    )
-    if (!found) return { ok: false, error: 'Incorrect email or password.' }
-    const { password: _pw, ...safeUser } = found
+  async function login({ email, password }) {
+    const cleanEmail = email.trim().toLowerCase()
+
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', cleanEmail)
+      .eq('password', password)
+      .maybeSingle()
+
+    if (error || !data) {
+      return { ok: false, error: 'Incorrect email or password.' }
+    }
+
+    const safeUser = {
+      id: data.id,
+      name: data.full_name,
+      email: data.email,
+      avatar: null,
+      favoriteDestination: data.favorite_destination || null,
+      createdAt: data.created_at,
+    }
     writeJSON(KEYS.CURRENT_USER, safeUser)
     setUser(safeUser)
     return { ok: true }
@@ -48,16 +76,19 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
-  function updateProfile(updates) {
+  async function updateProfile(updates) {
     if (!user) return
     const updated = { ...user, ...updates }
     setUser(updated)
     writeJSON(KEYS.CURRENT_USER, updated)
-    const users = readJSON(KEYS.USERS, [])
-    writeJSON(
-      KEYS.USERS,
-      users.map((u) => (u.id === updated.id ? { ...u, ...updates } : u))
-    )
+
+    await supabase
+      .from('users')
+      .update({
+        full_name: updated.name,
+        favorite_destination: updated.favoriteDestination || null,
+      })
+      .eq('email', user.email)
   }
 
   return (

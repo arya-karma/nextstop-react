@@ -7,6 +7,7 @@ export default function Login() {
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const { login, signUp } = useAuth()
   const navigate = useNavigate()
 
@@ -14,12 +15,14 @@ export default function Login() {
     setForm((f) => ({ ...f, [field]: value }))
   }
 
-  function handleSubmit(e) {
-    e.preventDefault() 
+  async function handleSubmit(e) {
+    e.preventDefault()
     setError('')
 
     if (mode === 'login') {
-      const res = login({ email: form.email, password: form.password })
+      setSubmitting(true)
+      const res = await login({ email: form.email, password: form.password })
+      setSubmitting(false)
       if (!res.ok) return setError(res.error)
       navigate('/')
       return
@@ -31,7 +34,10 @@ export default function Login() {
     if (form.password !== form.confirm) {
       return setError('Passwords do not match.')
     }
-    const res = signUp({ name: form.name, email: form.email, password: form.password })
+
+    setSubmitting(true)
+    const res = await signUp({ name: form.name, email: form.email, password: form.password })
+    setSubmitting(false)
     if (!res.ok) return setError(res.error)
     navigate('/')
   }
@@ -40,13 +46,13 @@ export default function Login() {
     <div className="auth-page">
       <div className="auth-visual">
         <video
-              autoPlay
-              loop
-              muted
-              playsInline
-          >
-    <source src="/login.mp4" type="video/mp4" />
-    </video>
+          autoPlay
+          loop
+          muted
+          playsInline
+        >
+          <source src="/login.mp4" type="video/mp4" />
+        </video>
         <div className="auth-visual-overlay" />
         <div className="auth-visual-copy">
           <span className="eyebrow">NextStop</span>
@@ -109,8 +115,8 @@ export default function Login() {
 
             {error && <p className="auth-error">{error}</p>}
 
-            <button type="submit" className="btn btn-primary btn-block">
-              {mode === 'login' ? 'Log In' : 'Sign Up'}
+            <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+              {submitting ? 'Please wait...' : mode === 'login' ? 'Log In' : 'Sign Up'}
             </button>
           </form>
 

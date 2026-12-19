@@ -1,44 +1,149 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import { readJSON, writeJSON, KEYS } from '../utils/storage.js'
+import { supabase } from '../lib/supabase.js'
+import { useAuth } from './AuthContext.jsx'
 
 const AppDataContext = createContext(null)
 
 export function AppDataProvider({ children }) {
-  const [wishlist, setWishlist] = useState(() => readJSON(KEYS.WISHLIST, []))
-  const [myTrips, setMyTrips] = useState(() => readJSON(KEYS.MY_TRIPS, []))
+  const { user } = useAuth()
+  const [wishlist, setWishlist] = useState([])
+  const [myTrips, setMyTrips] = useState([])
 
-  useEffect(() => writeJSON(KEYS.WISHLIST, wishlist), [wishlist])
-  useEffect(() => writeJSON(KEYS.MY_TRIPS, myTrips), [myTrips])
+  // Fetch logged-in user's trips & wishlist from Supabase
+  useEffect(() => {
+    if (!user?.email) {
+      setWishlist([])
+      setMyTrips([])
+      return
+    }
+
+    async function loadUserData() {
+      const [tripsRes, wishRes] = await Promise.all([
+        supabase
+          .from('trips')
+          .select('*')
+          .eq('user_email', user.email)
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('wishlist')
+          .select('*')
+          .eq('user_email', user.email)
+          .order('created_at', { ascending: false }),
+      ])
+
+      if (tripsRes.data) {
+        setMyTrips(
+          tripsRes.data.map((row) => ({
+            ...row.trip_data,
+            id: row.id,
+            status: row.status,
+            createdAt: row.created_at,
+          }))
+        )
+      }
+
+      if (wishRes.data) {
+        setWishlist(wishRes.data.map((row) => row.destination_data))
+      }
+    }
+
+    loadUserData()
+  }, [user?.email])
 
   function isWishlisted(destinationId) {
     return wishlist.some((d) => d.id === destinationId)
   }
 
-  function toggleWishlist(destination) {
-    setWishlist((prev) =>
-      prev.some((d) => d.id === destination.id)
-        ? prev.filter((d) => d.id !== destination.id)
-        : [...prev, destination]
-    )
+  async function toggleWishlist(destination) {
+    if (!user?.email) return
+    const exists = wishlist.some((d) => d.id === destination.id)
+
+    if (exists) {
+      setWishlist((prev) => prev.filter((d) => d.id !== destination.id))
+      await supabase
+        .from('wishlist')
+        .delete()
+        .eq('user_email', user.email)
+        .eq('destination_id', String(destination.id))
+    } else {
+      setWishlist((prev) => [destination, ...prev])
+      await supabase.from('wishlist').insert([
+        {
+          user_email: user.email,
+          destination_id: String(destination.id),
+          destination_name: destination.name || 'Destination',
+          price: Number(destination.price) || 0,
+          destination_data: destination,
+        },
+      ])
+    }
   }
 
-  function addTrip(trip) {
+  async function addTrip(trip) {
+    if (!user?.email) return null
     const record = {
-      id: crypto.randomUUID(),
       status: 'Planned',
       createdAt: new Date().toISOString(),
       ...trip,
     }
-    setMyTrips((prev) => [record, ...prev])
-    return record
+
+    const { data, error } = await supabase
+      .from('trips')
+      .insert([
+        {
+          user_email: user.email,
+          destination_name: trip.destinationName || trip.name || trip.title || 'Custom Trip',
+          country: trip.country || '',
+          start_date: trip.startDate || trip.date || '',
+          days: Number(trip.days || trip.duration) || 1,
+          budget: Number(trip.budget || trip.totalPrice || trip.estimatedCost) || 0,
+          status: record.status,
+          trip_data: record,
+        },
+      ])
+      .select()
+      .single()
+
+    if (error) {
+      console.error('Supabase addTrip error:', error.message)
+      return null
+    }
+
+    const savedTrip = { ...record, id: data.id, createdAt: data.created_at }
+    setMyTrips((prev) => [savedTrip, ...prev])
+    return savedTrip
   }
 
-  function updateTrip(id, updates) {
-    setMyTrips((prev) => prev.map((t) => (t.id === id ? { ...t, ...updates } : t)))
+  async function updateTrip(id, updates) {
+    let mergedTrip = null
+    setMyTrips((prev) =>
+      prev.map((t) => {
+        if (t.id === id) {
+          mergedTrip = { ...t, ...updates }
+          return mergedTrip
+        }
+        return t
+      })
+    )
+
+    if (mergedTrip) {
+      await supabase
+        .from('trips')
+        .update({
+          destination_name: mergedTrip.destinationName || mergedTrip.name || 'Custom Trip',
+          start_date: mergedTrip.startDate || mergedTrip.date || '',
+          days: Number(mergedTrip.days || mergedTrip.duration) || 1,
+          budget: Number(mergedTrip.budget || mergedTrip.totalPrice || mergedTrip.estimatedCost) || 0,
+          status: mergedTrip.status || 'Planned',
+          trip_data: mergedTrip,
+        })
+        .eq('id', id)
+    }
   }
 
-  function deleteTrip(id) {
+  async function deleteTrip(id) {
     setMyTrips((prev) => prev.filter((t) => t.id !== id))
+    await supabase.from('trips').delete().eq('id', id)
   }
 
   return (
